@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🧟 젤렌의 자유서버 - 좀비모드 규칙</title>
+    <meta name="description" content="젤렌의 자유서버 좀비모드 규칙 및 주의사항">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;800;900&family=Black+Han+Sans&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-deep: #0c0a0a;
+            --bg-card: #131111;
+            --bg-card-hover: #1b1616;
+            --border-dim: #2a1e1e;
+            --border-glow: #5a2d2d;
+            --accent: #e05252;
+            --accent-dark: #c53030;
+            --accent-muted: #7f1d1d;
+            --accent-faint: #330d0d;
+            --red-blood: #ef4444;
+            --red-muted: #7f1d1d;
+            --amber-warn: #fbbf24;
+            --text-primary: #ede8e8;
+            --text-secondary: #a89c9c;
+            --text-dim: #6b5a5a;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background: var(--bg-deep);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Atmospheric background */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background:
+                radial-gradient(ellipse 80% 50% at 20% 0%, rgba(197, 48, 48, 0.05) 0%, transparent 70%),
+                radial-gradient(ellipse 60% 40% at 80% 100%, rgba(224, 82, 82, 0.04) 0%, transparent 60%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* Noise texture overlay */
+        body::after {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0.025;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            max-width: 720px;
+            margin: 0 auto;
+            padding: 3rem 1.5rem 5rem;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 3.5rem;
+            animation: fadeUp 0.8s ease-out;
+        }
+
+        .header-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: var(--accent-faint);
+            border: 1px solid var(--accent-muted);
+            color: var(--accent);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            font-weight: 500;
+            padding: 0.4rem 1rem;
+            border-radius: 100px;
+            margin-bottom: 1.5rem;
+            letter-spacing: 0.05em;
+        }
+
+        .header-badge .dot {
+            width: 6px;
+            height: 6px;
+            background: var(--accent);
+            border-radius: 50%;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .header h1 {
+            font-family: 'Noto Sans KR', sans-serif;
+            font-weight: 800;
+            font-size: clamp(2.5rem, 7vw, 3.5rem);
+            line-height: 1.1;
+            color: var(--text-primary);
+            margin-bottom: 0.5rem;
+            letter-spacing: -0.02em;
+        }
+
+        .header h1 .accent {
+            color: var(--accent);
+        }
+
+        .header p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        .divider {
+            width: 60px;
+            height: 2px;
+            background: linear-gradient(90deg, var(--accent-muted), var(--accent), var(--accent-muted));
+            margin: 2rem auto;
+            border-radius: 2px;
+        }
+
+        /* Sections */
+        .section {
+            margin-bottom: 2rem;
+            animation: fadeUp 0.8s ease-out both;
+        }
+
+        .section:nth-child(2) { animation-delay: 0.05s; }
+        .section:nth-child(3) { animation-delay: 0.1s; }
+        .section:nth-child(4) { animation-delay: 0.15s; }
+        .section:nth-child(5) { animation-delay: 0.2s; }
+        .section:nth-child(6) { animation-delay: 0.25s; }
+        .section:nth-child(7) { animation-delay: 0.3s; }
+
+        .section-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .section-icon {
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--accent-faint);
+            border: 1px solid var(--border-dim);
+            border-radius: 10px;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+        }
+
+        .section-title {
+            font-weight: 800;
+            font-size: 1.1rem;
+            color: var(--text-primary);
+            letter-spacing: -0.01em;
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-dim);
+            border-radius: 14px;
+            padding: 1.25rem 1.5rem;
+            transition: border-color 0.3s ease, background 0.3s ease;
+        }
+
+        .card:hover {
+            border-color: var(--border-glow);
+            background: var(--bg-card-hover);
+        }
+
+        .rule-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .rule-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 0.75rem;
+            font-size: 0.9rem;
+            line-height: 1.65;
+            color: var(--text-secondary);
+        }
+
+        .rule-item .bullet {
+            flex-shrink: 0;
+            width: 5px;
+            height: 5px;
+            margin-top: 0.55rem;
+            background: var(--accent-dark);
+            border-radius: 50%;
+        }
+
+        .rule-item strong {
+            color: var(--text-primary);
+            font-weight: 600;
+        }
+
+        .rule-item code {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.8rem;
+            background: var(--accent-faint);
+            border: 1px solid var(--border-dim);
+            color: var(--accent);
+            padding: 0.15rem 0.5rem;
+            border-radius: 5px;
+        }
+
+        /* Anti-cheat section - brighter warning */
+        .section-danger .card {
+            border-color: #991b1b;
+            background: linear-gradient(135deg, var(--bg-card), rgba(153, 27, 27, 0.12));
+        }
+
+        .section-danger .card:hover {
+            border-color: #dc2626;
+        }
+
+        .section-danger .section-icon {
+            background: rgba(153, 27, 27, 0.25);
+            border-color: #991b1b;
+        }
+
+        .section-danger .bullet {
+            background: #dc2626;
+        }
+
+        .section-danger .section-title {
+            color: #f87171;
+        }
+
+        /* Highlight tag */
+        .tag {
+            display: inline-flex;
+            align-items: center;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.7rem;
+            font-weight: 500;
+            padding: 0.15rem 0.45rem;
+            border-radius: 4px;
+            letter-spacing: 0.03em;
+            vertical-align: middle;
+        }
+
+        .tag-red {
+            background: rgba(239, 68, 68, 0.12);
+            color: var(--red-blood);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        .tag-green {
+            background: rgba(224, 82, 82, 0.1);
+            color: var(--accent);
+            border: 1px solid rgba(224, 82, 82, 0.15);
+        }
+
+        .tag-amber {
+            background: rgba(251, 191, 36, 0.1);
+            color: var(--amber-warn);
+            border: 1px solid rgba(251, 191, 36, 0.15);
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            margin-top: 4rem;
+            padding-top: 2rem;
+            border-top: 1px solid var(--border-dim);
+            animation: fadeUp 0.8s ease-out 0.4s both;
+        }
+
+        .footer p {
+            font-size: 0.8rem;
+            color: var(--text-dim);
+            line-height: 1.8;
+        }
+
+        .footer .server-name {
+            color: var(--accent-dark);
+            font-weight: 600;
+        }
+
+        /* Animations */
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(16px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        /* Mobile */
+        @media (max-width: 600px) {
+            .container {
+                padding: 2rem 1rem 3rem;
+            }
+
+            .card {
+                padding: 1rem 1.15rem;
+            }
+
+            .rule-item {
+                font-size: 0.85rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <!-- Header -->
+    <header class="header">
+        <div class="header-badge">
+            <span class="dot"></span>
+            GARRY'S MOD · ZOMBIE MODE
+        </div>
+        <h1><span class="accent">좀비모드</span> 규칙</h1>
+        <p>젤렌의 자유서버 좀비모드 참여 전 반드시 읽어주세요.</p>
+        <div class="divider"></div>
+    </header>
+
+    <!-- 참여 -->
+    <div class="section">
+        <div class="section-header">
+            <div class="section-icon">📩</div>
+            <span class="section-title">참여</span>
+        </div>
+        <div class="card">
+            <ul class="rule-list">
+                <li class="rule-item">
+                    <span class="bullet"></span>
+                    <span>초대를 받으면 수락 또는 거절을 선택할 수 있습니다. <strong>한 명이라도 거절하면 게임이 취소됩니다.</strong></span>
+                </li>
+                <li class="rule-item">
+                    <span class="bullet"></span>
+                    <span>게임 중 퇴장을 원하면 채팅에 <code>!좀비모드퇴장</code> 을 입력하거나 게임 시작 메뉴에서 퇴장 버튼을 눌러 퇴장이 가능합니다.</span>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- 게임 방식 -->
+    <div class="section">
+        <div class="section-header">
+            <div class="section-icon">🎮</div>
+            <span class="section-title">게임 방식</span>
+        </div>
+        <div class="card">
+            <ul class="rule-list">
+                <li class="rule-item">
+                    <span class="bullet"></span>
+                    <span>총 <strong>5라운드</strong>로 진행되며, 라운드마다 무작위로 좀비가 선정됩니다.</span>
+                </li>
+                <li class="rule-item">
+                    <span class="bullet"></span>
+                    <span>좀비에게 근접 공격을 맞으면 <strong>즉시 감염</strong>되어 좀비가 됩니다.</span>
+                </li>
+                <li class="rule-item">
+                    <span class="bullet"></span>
+                    <span>인간이 전멸하면 <span class="tag tag-green">좀비 승리</span>, 제한시간까지 생존하거나 좀비가 전멸하면 <span class="tag tag-green">인간 승리</span>입니다.</span>
+                </li>
+                <li class="rule-item">
+                    <span class="bullet"></span>
+                    <span>최종 결과는 전체 라운드 승수로 결정됩니다.</span>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- 좀비 규칙 -->
+    <div class="section">
+        <div class="section-header">
+            <div class="section-icon">🧟</div>
+            <span class="section-title">좀비 규칙</span>
+        </div>
+        <div class="card">
+            <ul class="rule-list">
+                <li class="rule-item">
+                    <span class="bullet"></span>
+                    <span>좀비는 <strong>근접 무기만</strong> 사용 가능합니다.</span>
+                </li>
+                <li class="rule-item">
+                    <span class="bullet"></span>
+                    <span>좀비는 사망 시 <strong>제한된 횟수만큼 리스폰</strong>됩니다. 횟수를 모두 소진하면 해당 라운드에서 <span class="tag tag-amber">관전 처리</span>됩니다.</span>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- 인간 규칙 -->
+    <div class="section">
+        <div class="section-header">
+            <div class="section-icon">🧑</div>
+            <span class="section-title">인간 규칙</span>
+        </div>
+        <div class="card">
+            <ul class="rule-list">
+                <li class="rule-item">
+                    <span class="bullet"></span>
+                    <span>인간은 지급된 무기와 서버 내 무기를 자유롭게 사용할 수 있습니다. <strong>(일부 제외)</strong></span>
+                </li>
+                <li class="rule-item">
+                    <span class="bullet"></span>
+                    <span>플레이어가 완전 사망하면 해당 라운드가 끝날 때까지 관전합니다. <strong>다음 라운드에 부활합니다.</strong></span>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- 구역 -->
+    <div class="section">
+        <div class="section-header">
+            <div class="section-icon">🗺️</div>
+            <span class="section-title">전투 구역</span>
+        </div>
+        <div class="card">
+            <ul class="rule-list">
+                <li class="rule-item">
+                    <span class="bullet"></span>
+                    <span>설정된 전투 구역 밖으로 나가면 <strong>지속 피해</strong>를 받습니다. 구역 안에서 싸우세요.</span>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- 안티치트 -->
+    <div class="section section-danger">
+        <div class="section-header">
+            <div class="section-icon">🚫</div>
+            <span class="section-title">안티치트 — 반드시 숙지</span>
+        </div>
+        <div class="card">
+            <ul class="rule-list">
+                <li class="rule-item">
+                    <span class="bullet"></span>
+                    <span>게임 시작 시 <strong>게리건, 툴건은 제거됩니다.</strong></span>
+                </li>
+                <li class="rule-item">
+                    <span class="bullet"></span>
+                    <span>게임 시작 시 참여자의 <strong>스타폴, E2 칩이 모두 정지</strong>됩니다.</span>
+                </li>
+                <li class="rule-item">
+                    <span class="bullet"></span>
+                    <span>게임 중 <strong>체력 조작</strong> 등이 감지되면 <span class="tag tag-red">즉시 퇴출</span>됩니다.</span>
+                </li>
+                <li class="rule-item">
+                    <span class="bullet"></span>
+                    <span>게임 중 프롭, NPC, 차량 등의 <strong>소환은 차단</strong>됩니다.</span>
+                </li>
+            </ul>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <p>
+            <span class="server-name">젤렌의 자유서버</span><br>
+            규칙은 서버 상황에 따라 변경될 수 있습니다.
+        </p>
+    </footer>
+
+</div>
+
+</body>
+</html>
